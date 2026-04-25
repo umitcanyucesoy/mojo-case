@@ -301,7 +301,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _tileData: {fileID: 11400000, guid: 4f24d7f9bb9e5467385148b683c66a2c, type: 2}
+  _poolData: {fileID: 0}
   _levelController: {fileID: 752645970}
+  _unitController: {fileID: 0}
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -467,9 +469,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd2a1be8ba424161b643258828b3a49, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _levels:
+  levels:
   - {fileID: 11400000, guid: 2498d6cb7ab234d2dafcf7c370431b3b, type: 2}
-  _currentLevelIndex: 0
+  currentLevelIndex: 0
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0

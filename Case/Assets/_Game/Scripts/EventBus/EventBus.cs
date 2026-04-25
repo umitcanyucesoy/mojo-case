@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
-namespace _Game.Scripts.Event
+namespace _Game.Scripts.Events
 {
     public static class EventBus
     {

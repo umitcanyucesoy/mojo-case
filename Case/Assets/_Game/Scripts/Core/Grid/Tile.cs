@@ -1,4 +1,3 @@
-using _Game.Scripts.Core.Enums;
 using UnityEngine;
 
 namespace _Game.Scripts.Core.Grid
@@ -7,14 +6,12 @@ namespace _Game.Scripts.Core.Grid
     {
         public int x;
         public int y;
-        public TileType type;
 
-        public void Initialize(TileType tileType, int cellX, int cellY)
+        public void Initialize(int cellX, int cellY)
         {
-            type = tileType;
             x = cellX;
             y = cellY;
-            gameObject.name = $"Tile_{cellX}_{y}";
+            gameObject.name = $"Tile_{cellX}_{cellY}";
         }
     }
 }

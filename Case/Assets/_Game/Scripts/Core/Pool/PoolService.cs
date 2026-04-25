@@ -6,9 +6,9 @@ namespace _Game.Scripts.Core.Pool
 {
     public class PoolService : IPoolService
     {
-        private readonly Dictionary<GameObject, PoolBucket> _pools          = new();
+        private readonly Dictionary<GameObject, PoolBucket> _pools = new();
         private readonly Dictionary<GameObject, GameObject> _activeToPrefab = new();
-        private readonly List<IPoolable>                    _poolableBuffer = new(4);
+        private readonly List<IPoolable> _poolableBuffer = new(4);
 
         private Transform _root;
 
@@ -35,9 +35,9 @@ namespace _Game.Scripts.Core.Pool
 
             for (var i = 0; i < count; i++)
             {
-                var go = Object.Instantiate(prefab, bucket.Container);
+                var go = Object.Instantiate(prefab, bucket.container);
                 go.SetActive(false);
-                bucket.Available.Push(go);
+                bucket.available.Push(go);
             }
         }
 
@@ -51,9 +51,9 @@ namespace _Game.Scripts.Core.Pool
         {
             var bucket = EnsurePool(prefab);
 
-            var instance = bucket.Available.Count > 0
-                ? bucket.Available.Pop()
-                : Object.Instantiate(prefab, bucket.Container);
+            var instance = bucket.available.Count > 0
+                ? bucket.available.Pop()
+                : Object.Instantiate(prefab, bucket.container);
 
             instance.SetActive(true);
             _activeToPrefab[instance] = prefab;
@@ -77,10 +77,10 @@ namespace _Game.Scripts.Core.Pool
 
             var bucket = _pools[prefab];
             instance.SetActive(false);
-            instance.transform.SetParent(bucket.Container);
+            instance.transform.SetParent(bucket.container);
 
             _activeToPrefab.Remove(instance);
-            bucket.Available.Push(instance);
+            bucket.available.Push(instance);
         }
 
         private void EnsureRoot()
@@ -98,8 +98,8 @@ namespace _Game.Scripts.Core.Pool
 
             bucket = new PoolBucket
             {
-                Available = new Stack<GameObject>(),
-                Container = container,
+                available = new Stack<GameObject>(),
+                container = container,
             };
             _pools[prefab] = bucket;
             return bucket;
@@ -121,8 +121,8 @@ namespace _Game.Scripts.Core.Pool
 
         private struct PoolBucket
         {
-            public Stack<GameObject> Available;
-            public Transform         Container;
+            public Stack<GameObject> available;
+            public Transform container;
         }
     }
 }

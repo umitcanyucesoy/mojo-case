@@ -1,4 +1,4 @@
-namespace _Game.Scripts.Event
+namespace _Game.Scripts.Events
 {
     
 }

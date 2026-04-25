@@ -1,6 +1,5 @@
 using _Game.Scripts.Core.Data;
 using _Game.Scripts.Core.Enums;
-using _Game.Scripts.Core.Level;
 using UnityEngine;
 
 namespace _Game.Scripts.Core.Grid
@@ -9,7 +8,7 @@ namespace _Game.Scripts.Core.Grid
     {
         private readonly TileData _tileData;
 
-        private Tile[,] _grid;
+        private Tile[,]   _grid;
         private Transform _root;
 
         public int Width  => _grid?.GetLength(0) ?? 0;
@@ -38,15 +37,15 @@ namespace _Game.Scripts.Core.Grid
             {
                 for (var y = 0; y < height; y++)
                 {
-                    var type = levelData.GetTileType(x, y);
-                    if (type == TileType.Empty)
+                    var color = levelData.GetColor(x, y);
+                    if (color == UnitColor.None)
                         continue;
 
                     var go = Object.Instantiate(_tileData.tilePrefab, _root);
                     go.transform.localPosition = new Vector3(x * cellSize, 0f, y * cellSize);
-                    
+
                     if (go.TryGetComponent<Tile>(out var tile))
-                        tile.Initialize(type, x, y);
+                        tile.Initialize(x, y);
 
                     _grid[x, y] = tile;
                 }

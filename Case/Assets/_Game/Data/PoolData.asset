@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: PoolData
   m_EditorClassIdentifier: 
   entries:
-  - label: 
-    prefab: {fileID: 0}
-    prewarmCount: 0
+  - label: Unit
+    prefab: {fileID: 1924459601364723285, guid: c07d2ce09dbb449ed8f1df08ad0ad336, type: 3}
+    prewarmCount: 25

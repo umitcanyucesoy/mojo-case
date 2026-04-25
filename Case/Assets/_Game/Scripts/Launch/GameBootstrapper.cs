@@ -1,5 +1,6 @@
 using _Game.Scripts.Core.Data;
 using _Game.Scripts.Core.Grid;
+using _Game.Scripts.Core.Input;
 using _Game.Scripts.Core.Level;
 using _Game.Scripts.Core.Pool;
 using _Game.Scripts.Core.Unit;
@@ -14,6 +15,10 @@ namespace _Game.Scripts.Launch
         [SerializeField] private TileData _tileData;
         [SerializeField] private PoolData _poolData;
 
+        [Header("Input")]
+        [SerializeField] private new Camera    camera;
+        [SerializeField] private LayerMask _unitLayer;
+
         [Header("Controllers")]
         [SerializeField] private LevelController _levelController;
         [SerializeField] private UnitController  _unitController;
@@ -21,7 +26,7 @@ namespace _Game.Scripts.Launch
         private void Awake()
         {
             RegisterServices();
-            WireControllers();
+            Setup();
         }
 
         private void Start()
@@ -33,9 +38,10 @@ namespace _Game.Scripts.Launch
         {
             ServiceLocator.Register<IPoolService>(new PoolService(_poolData));
             ServiceLocator.Register<IGridService>(new GridService(_tileData));
+            ServiceLocator.Register<IInputService>(new InputService(camera, _unitLayer));
         }
 
-        private void WireControllers()
+        private void Setup()
         {
             _levelController.Initialize(_unitController);
         }

@@ -3,6 +3,7 @@ using _Game.Scripts.Core.Data;
 using _Game.Scripts.Core.Enums;
 using _Game.Scripts.Core.Grid;
 using _Game.Scripts.Core.Pool;
+using _Game.Scripts.Events;
 using _Game.Scripts.Service;
 using UnityEngine;
 
@@ -16,6 +17,14 @@ namespace _Game.Scripts.Core.Unit
 
         private IPoolService _pool;
         private IGridService _grid;
+
+        private void OnEnable()  => EventBus.Subscribe<UnitClickedEvent>(OnUnitClicked);
+        private void OnDisable() => EventBus.Unsubscribe<UnitClickedEvent>(OnUnitClicked);
+
+        private void OnUnitClicked(UnitClickedEvent e)
+        {
+            Debug.Log($"[Click] Unit ({e.unit.x}, {e.unit.y}) color={e.unit.color}");
+        }
 
         public void SpawnUnits(LevelData levelData)
         {

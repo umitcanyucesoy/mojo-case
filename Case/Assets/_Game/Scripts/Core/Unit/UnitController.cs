@@ -1,0 +1,55 @@
+using System.Collections.Generic;
+using _Game.Scripts.Core.Data;
+using _Game.Scripts.Core.Enums;
+using _Game.Scripts.Core.Grid;
+using _Game.Scripts.Core.Pool;
+using _Game.Scripts.Service;
+using UnityEngine;
+
+namespace _Game.Scripts.Core.Unit
+{
+    public class UnitController : MonoBehaviour, IUnitController
+    {
+        [SerializeField] private UnitData _unitData;
+
+        private readonly List<Unit> _activeUnits = new();
+
+        private IPoolService _pool;
+        private IGridService _grid;
+
+        public void SpawnUnits(LevelData levelData)
+        {
+            _pool ??= ServiceLocator.Get<IPoolService>();
+            _grid ??= ServiceLocator.Get<IGridService>();
+
+            DespawnAll();
+
+            for (var x = 0; x < levelData.Width; x++)
+            {
+                for (var y = 0; y < levelData.Height; y++)
+                {
+                    var color = levelData.GetColor(x, y);
+                    if (color == UnitColor.None) continue;
+
+                    var unit = _pool.Get<Unit>(_unitData.unitPrefab);
+                    var tile = _grid.GetTile(x, y);
+
+                    unit.transform.position = tile.transform.position;
+                    unit.Initialize(color, x, y, _unitData.GetMaterial(color));
+
+                    _activeUnits.Add(unit);
+                }
+            }
+        }
+
+        public void DespawnAll()
+        {
+            if (_pool == null) return;
+
+            for (var i = 0; i < _activeUnits.Count; i++)
+                _pool.Release(_activeUnits[i].gameObject);
+
+            _activeUnits.Clear();
+        }
+    }
+}

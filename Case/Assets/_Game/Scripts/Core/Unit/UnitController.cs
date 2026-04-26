@@ -53,33 +53,53 @@ namespace _Game.Scripts.Core.Unit
 
             unit.ChangeState(UnitRunState.Instance);
 
-            var points = new Vector3[path.Count + 1];
+            var tr = unit.transform;
+
+            var gridLeg = new Vector3[path.Count];
             for (var i = 0; i < path.Count; i++)
             {
                 var tile = _grid.GetTile(path[i].x, path[i].y);
-                points[i] = tile != null ? tile.transform.position : unit.transform.position;
+                gridLeg[i] = tile != null ? tile.transform.position : tr.position;
             }
-            points[path.Count] = slot.transform.position;
 
-            var tween = unit.transform
-                .DOPath(points, speed, PathType.Linear)
-                .SetSpeedBased(true)
+            var exitPos = path.Count > 0 ? gridLeg[path.Count - 1] : tr.position;
+
+            if (path.Count > 0)
+            {
+                var gridTween = tr.DOPath(gridLeg, speed, PathType.Linear)
+                    .SetSpeedBased(true)
+                    .SetEase(Ease.Linear)
+                    .SetLookAt(0.01f, Vector3.back, Vector3.up);
+
+                await AwaitTween(gridTween, token);
+                if (token.IsCancellationRequested) return;
+            }
+
+            var targetPositions = new List<Vector3>();
+
+            float xDelta = Mathf.Abs(exitPos.x - slot.transform.position.x);
+            float curveMultiplier = Mathf.Clamp(xDelta * 0.5f, 1f, 2f); 
+            Vector3 shooterTileOffset = Vector3.back * (_unitData.gridOffsetAmount * curveMultiplier);
+            Vector3 standingTileOffset = Vector3.forward * (_unitData.slotOffsetAmount * curveMultiplier);
+
+            targetPositions.Add(exitPos + shooterTileOffset);
+            targetPositions.Add(slot.transform.position + standingTileOffset);
+            targetPositions.Add(slot.transform.position);
+
+            var pathTween = tr.DOPath(targetPositions.ToArray(), speed, PathType.CatmullRom, PathMode.Full3D, 50, Color.black)
                 .SetEase(Ease.Linear)
+                .SetSpeedBased(true)
                 .SetLookAt(0.01f, Vector3.back, Vector3.up);
 
-            using (token.Register(() => tween.Kill()))
-            {
-                await tween.AsyncWaitForCompletion();
-            }
-
+            await AwaitTween(pathTween, token);
             if (token.IsCancellationRequested) return;
-            unit.ChangeState(UnitSlottedState.Instance);
+            
+            tr.position = slot.transform.position;
+            var rotateTween = tr.DOLocalRotate(Vector3.zero, 0.1f); 
+            await AwaitTween(rotateTween, token);
+            if (token.IsCancellationRequested) return;
 
-            var rotateTween = unit.transform.DORotateQuaternion(slot.transform.rotation, 0.15f);
-            using (token.Register(() => rotateTween.Kill()))
-            {
-                await rotateTween.AsyncWaitForCompletion();
-            }
+            unit.ChangeState(UnitSlottedState.Instance);
         }
 
         public void SpawnUnits(LevelData levelData)
@@ -116,6 +136,14 @@ namespace _Game.Scripts.Core.Unit
                 _pool.Release(_activeUnits[i].gameObject);
 
             _activeUnits.Clear();
+        }
+
+        private static async UniTask AwaitTween(Tween tween, CancellationToken token)
+        {
+            using (token.Register(() => tween.Kill()))
+            {
+                await tween.AsyncWaitForCompletion();
+            }
         }
     }
 }

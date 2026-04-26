@@ -8,9 +8,14 @@ namespace _Game.Scripts.Core.Data
     [CreateAssetMenu(menuName = "Game/Unit Data", fileName = "UnitData")]
     public class UnitData : ScriptableObject
     {
+        [Header("Unit Settings")]
         public GameObject unitPrefab;
-        public float      moveSpeed = 6f;
         public List<UnitMaterialEntry> materials = new();
+        
+        [Header("Movement Settings")]
+        public float  moveSpeed = 6f;
+        public float gridOffsetAmount   = 1.5f;
+        public float slotOffsetAmount  = 1f;
 
         public Material GetMaterial(UnitColor color)
         {

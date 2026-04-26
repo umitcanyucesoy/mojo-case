@@ -18,3 +18,6 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: efd453fed15874b078412568e9c5d2c5, type: 2}
   - color: 2
     material: {fileID: 2100000, guid: f9283f4d343f4420785662535a67d854, type: 2}
+  moveSpeed: 12
+  gridOffsetAmount: 0.75
+  slotOffsetAmount: 0.5

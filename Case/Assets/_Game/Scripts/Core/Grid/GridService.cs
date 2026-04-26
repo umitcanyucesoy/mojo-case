@@ -51,5 +51,24 @@ namespace _Game.Scripts.Core.Grid
                 }
             }
         }
+
+        public bool HasFreeNeighbor(int x, int y)
+        {
+            if (y == 0) return true;
+
+            if (IsTraversable(x, y - 1)) return true;
+            if (IsTraversable(x - 1, y)) return true;
+            if (IsTraversable(x + 1, y)) return true;
+            if (IsTraversable(x, y + 1)) return true;
+
+            return false;
+        }
+
+        private bool IsTraversable(int x, int y)
+        {
+            if (x < 0 || x >= Width || y < 0 || y >= Height) return false;
+            var tile = _grid[x, y];
+            return tile != null && tile.IsEmpty;
+        }
     }
 }

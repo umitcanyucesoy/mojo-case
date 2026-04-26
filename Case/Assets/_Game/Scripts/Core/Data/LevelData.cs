@@ -63,7 +63,7 @@ namespace _Game.Scripts.Core.Data
 
             GUI.Label(rect, ((int)value).ToString(), style);
 
-            var e = UnityEngine.Event.current;
+            var e = Event.current;
             if (e.type == EventType.KeyDown && rect.Contains(e.mousePosition))
             {
                 var num = KeyToNumber(e.keyCode);

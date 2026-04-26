@@ -30,7 +30,12 @@ namespace _Game.Scripts.Core.Unit
 
         private void OnUnitClicked(UnitClickedEvent e)
         {
-            _slots?.TryPlaceUnit(e.unit);
+            var unit = e.unit;
+            if (_grid == null || _slots == null) return;
+            if (!_grid.HasFreeNeighbor(unit.x, unit.y)) return;
+            if (!_slots.TryPlaceUnit(unit)) return;
+
+            _grid.GetTile(unit.x, unit.y)?.ClearUnit();
         }
 
         public void SpawnUnits(LevelData levelData)
@@ -53,6 +58,7 @@ namespace _Game.Scripts.Core.Unit
                     unit.transform.position = tile.transform.position;
                     unit.Initialize(color, x, y, _unitData.GetMaterial(color));
 
+                    tile.SetUnit(unit);
                     _activeUnits.Add(unit);
                 }
             }

@@ -10,6 +10,7 @@ namespace _Game.Scripts.Core.Grid
         public int Height { get; }
 
         public Tile GetTile(int x, int y);
+        public bool HasFreeNeighbor(int x, int y);
         public void BuildGrid(LevelData levelData);
     }
 }

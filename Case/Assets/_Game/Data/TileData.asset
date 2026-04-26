@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: TileData
   m_EditorClassIdentifier: 
   tilePrefab: {fileID: 6329742821357785825, guid: 9e39562ed922e4afbbc5f1e2f9e9bf6b, type: 3}
-  cellSize: 1
+  cellSize: 1.1

@@ -3,6 +3,7 @@ using _Game.Scripts.Core.Data;
 using _Game.Scripts.Core.Enums;
 using _Game.Scripts.Core.Grid;
 using _Game.Scripts.Core.Pool;
+using _Game.Scripts.Core.Slot;
 using _Game.Scripts.Events;
 using _Game.Scripts.Service;
 using UnityEngine;
@@ -15,15 +16,21 @@ namespace _Game.Scripts.Core.Unit
 
         private readonly List<Unit> _activeUnits = new();
 
-        private IPoolService _pool;
-        private IGridService _grid;
+        private IPoolService    _pool;
+        private IGridService    _grid;
+        private ISlotController _slots;
 
         private void OnEnable()  => EventBus.Subscribe<UnitClickedEvent>(OnUnitClicked);
         private void OnDisable() => EventBus.Unsubscribe<UnitClickedEvent>(OnUnitClicked);
 
+        public void Initialize(ISlotController slotController)
+        {
+            _slots = slotController;
+        }
+
         private void OnUnitClicked(UnitClickedEvent e)
         {
-            Debug.Log($"[Click] Unit ({e.unit.x}, {e.unit.y}) color={e.unit.color}");
+            _slots?.TryPlaceUnit(e.unit);
         }
 
         public void SpawnUnits(LevelData levelData)

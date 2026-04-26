@@ -3,6 +3,7 @@ using _Game.Scripts.Core.Grid;
 using _Game.Scripts.Core.Input;
 using _Game.Scripts.Core.Level;
 using _Game.Scripts.Core.Pool;
+using _Game.Scripts.Core.Slot;
 using _Game.Scripts.Core.Unit;
 using _Game.Scripts.Service;
 using UnityEngine;
@@ -22,6 +23,7 @@ namespace _Game.Scripts.Launch
         [Header("Controllers")]
         [SerializeField] private LevelController _levelController;
         [SerializeField] private UnitController  _unitController;
+        [SerializeField] private SlotController  _slotController;
 
         private void Awake()
         {
@@ -43,6 +45,7 @@ namespace _Game.Scripts.Launch
 
         private void Setup()
         {
+            _unitController.Initialize(_slotController);
             _levelController.Initialize(_unitController);
         }
     }

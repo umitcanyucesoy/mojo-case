@@ -10,8 +10,9 @@ namespace _Game.Scripts.Core.Slot
 
         public bool IsFull => _filledCount >= slots.Length;
 
-        public bool TryPlaceUnit(Unit.Unit unit)
+        public bool TryReserveSlot(Unit.Unit unit, out Slot slot)
         {
+            slot = null;
             if (IsFull) return false;
 
             var emptyIndex = -1;
@@ -23,9 +24,8 @@ namespace _Game.Scripts.Core.Slot
 
             if (emptyIndex == -1) return false;
 
-            var slot = slots[emptyIndex];
+            slot = slots[emptyIndex];
             slot.SetUnit(unit);
-            unit.transform.position = slot.transform.position;
             _filledCount++;
             return true;
         }

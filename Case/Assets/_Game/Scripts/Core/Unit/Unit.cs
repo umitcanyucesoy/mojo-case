@@ -1,3 +1,4 @@
+using System.Threading;
 using _Game.Scripts.Core.Enums;
 using _Game.Scripts.Core.Pool;
 using _Game.Scripts.Core.StateMachine;
@@ -12,9 +13,12 @@ namespace _Game.Scripts.Core.Unit
         public int       x;
         public int       y;
         public UnitColor color;
-        public Animator animator;
+        public Animator  animator;
 
-        private StateMachine<Unit> _fsm;
+        private StateMachine<Unit>      _fsm;
+        private CancellationTokenSource _cts;
+
+        public CancellationToken Token => _cts?.Token ?? CancellationToken.None;
 
         private void Awake() => _fsm = new StateMachine<Unit>(this);
 
@@ -32,7 +36,20 @@ namespace _Game.Scripts.Core.Unit
 
         public void ChangeState(IState<Unit> next) => _fsm.ChangeState(next);
 
-        public void OnSpawn()   { }
-        public void OnDespawn() { }
+        public bool IsIdle => _fsm.Current == UnitIdleState.Instance;
+
+        public void OnSpawn()
+        {
+            _cts?.Cancel();
+            _cts?.Dispose();
+            _cts = new CancellationTokenSource();
+        }
+
+        public void OnDespawn()
+        {
+            _cts?.Cancel();
+            _cts?.Dispose();
+            _cts = null;
+        }
     }
 }

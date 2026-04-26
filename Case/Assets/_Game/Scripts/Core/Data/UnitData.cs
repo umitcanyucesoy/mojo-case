@@ -9,6 +9,7 @@ namespace _Game.Scripts.Core.Data
     public class UnitData : ScriptableObject
     {
         public GameObject unitPrefab;
+        public float      moveSpeed = 6f;
         public List<UnitMaterialEntry> materials = new();
 
         public Material GetMaterial(UnitColor color)

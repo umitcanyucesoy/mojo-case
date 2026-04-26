@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using _Game.Scripts.Core.Data;
 using _Game.Scripts.Core.Enums;
 using UnityEngine;
@@ -52,23 +53,76 @@ namespace _Game.Scripts.Core.Grid
             }
         }
 
-        public bool HasFreeNeighbor(int x, int y)
+        public bool TryFindExitPath(int x, int y, out List<Vector2Int> path)
         {
-            if (y == 0) return true;
+            path = null;
+            if (!IsInBounds(x, y)) return false;
 
-            if (IsTraversable(x, y - 1)) return true;
-            if (IsTraversable(x - 1, y)) return true;
-            if (IsTraversable(x + 1, y)) return true;
-            if (IsTraversable(x, y + 1)) return true;
+            var start = new Vector2Int(x, y);
 
-            return false;
+            if (y == 0)
+            {
+                path = new List<Vector2Int>();
+                return true;
+            }
+
+            var queue   = new Queue<Vector2Int>();
+            var visited = new HashSet<Vector2Int>();
+            var parent  = new Dictionary<Vector2Int, Vector2Int>();
+
+            queue.Enqueue(start);
+            visited.Add(start);
+
+            var found = false;
+            var endNode = default(Vector2Int);
+
+            while (queue.Count > 0)
+            {
+                var current = queue.Dequeue();
+
+                if (current.y == 0 && current != start)
+                {
+                    endNode = current;
+                    found = true;
+                    break;
+                }
+
+                TryExpand(current, new Vector2Int(current.x, current.y - 1), queue, visited, parent);
+                TryExpand(current, new Vector2Int(current.x, current.y + 1), queue, visited, parent);
+                TryExpand(current, new Vector2Int(current.x - 1, current.y), queue, visited, parent);
+                TryExpand(current, new Vector2Int(current.x + 1, current.y), queue, visited, parent);
+            }
+
+            if (!found) return false;
+
+            path = new List<Vector2Int>();
+            var node = endNode;
+            while (node != start)
+            {
+                path.Add(node);
+                node = parent[node];
+            }
+            path.Reverse();
+            return true;
+        }
+
+        private void TryExpand(Vector2Int from, Vector2Int to,
+            Queue<Vector2Int> queue, HashSet<Vector2Int> visited, Dictionary<Vector2Int, Vector2Int> parent)
+        {
+            if (!IsTraversable(to.x, to.y)) return;
+            if (!visited.Add(to)) return;
+
+            parent[to] = from;
+            queue.Enqueue(to);
         }
 
         private bool IsTraversable(int x, int y)
         {
-            if (x < 0 || x >= Width || y < 0 || y >= Height) return false;
+            if (!IsInBounds(x, y)) return false;
             var tile = _grid[x, y];
             return tile != null && tile.IsEmpty;
         }
+
+        private bool IsInBounds(int x, int y) => x >= 0 && x < Width && y >= 0 && y < Height;
     }
 }

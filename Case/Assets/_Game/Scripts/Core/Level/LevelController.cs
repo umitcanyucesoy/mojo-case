@@ -17,6 +17,19 @@ namespace _Game.Scripts.Core.Level
         private IUnitController _unitController;
 
         public int CurrentLevelIndex => currentLevelIndex;
+        public int LevelCount => levels.Count;
+
+        private void OnEnable()
+        {
+            EventBus.Subscribe<NextLevelRequestedEvent>(OnNextLevelRequested);
+            EventBus.Subscribe<RestartLevelRequestedEvent>(OnRestartLevelRequested);
+        }
+
+        private void OnDisable()
+        {
+            EventBus.Unsubscribe<NextLevelRequestedEvent>(OnNextLevelRequested);
+            EventBus.Unsubscribe<RestartLevelRequestedEvent>(OnRestartLevelRequested);
+        }
 
         public void Initialize(IUnitController unitController)
         {
@@ -37,5 +50,23 @@ namespace _Game.Scripts.Core.Level
 
             EventBus.Publish(new LevelStartedEvent { levelData = level });
         }
+
+        public void NextLevel()
+        {
+            if (levels.Count == 0) return;
+
+            var nextIndex = (currentLevelIndex + 1) % levels.Count;
+            StartLevel(nextIndex);
+        }
+
+        public void RestartLevel()
+        {
+            if (levels.Count == 0) return;
+
+            StartLevel(currentLevelIndex);
+        }
+
+        private void OnNextLevelRequested(NextLevelRequestedEvent _) => NextLevel();
+        private void OnRestartLevelRequested(RestartLevelRequestedEvent _) => RestartLevel();
     }
 }

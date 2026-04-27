@@ -195,6 +195,10 @@ namespace _Game.Scripts.Core.Unit
             u2.transform.localScale = Vector3.one;
             u3.transform.localScale = Vector3.one;
 
+            _activeUnits.Remove(u1);
+            _activeUnits.Remove(u2);
+            _activeUnits.Remove(u3);
+
             _pool.Release(u1.gameObject);
             _pool.Release(u2.gameObject);
             _pool.Release(u3.gameObject);

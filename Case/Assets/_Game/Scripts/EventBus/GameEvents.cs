@@ -34,4 +34,8 @@ namespace _Game.Scripts.Events
     public struct GameWonEvent : IEvent { }
 
     public struct GameLostEvent : IEvent { }
+
+    public struct NextLevelRequestedEvent : IEvent { }
+
+    public struct RestartLevelRequestedEvent : IEvent { }
 }

@@ -20,8 +20,6 @@ namespace _Game.Scripts.Core.UI
             EventBus.Unsubscribe<GameLostEvent>(OnGameLost);
         }
 
-        private void Awake() => HideAllPanels();
-
         public void ShowWinPanel()
         {
             winPanel.SetActive(true);
@@ -36,6 +34,18 @@ namespace _Game.Scripts.Core.UI
         {
             winPanel.SetActive(false);
             losePanel.SetActive(false);
+        }
+
+        public void OnNextLevelClicked()
+        {
+            HideAllPanels();
+            EventBus.Publish(new NextLevelRequestedEvent());
+        }
+
+        public void OnRetryClicked()
+        {
+            HideAllPanels();
+            EventBus.Publish(new RestartLevelRequestedEvent());
         }
 
         private void OnGameWon(GameWonEvent e) => ShowWinPanel();

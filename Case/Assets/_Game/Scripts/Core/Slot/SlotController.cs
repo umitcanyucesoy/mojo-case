@@ -9,10 +9,22 @@ namespace _Game.Scripts.Core.Slot
         [SerializeField] private Slot[] slots = new Slot[7];
 
         private int _filledCount;
-        
+
         public bool IsFull => _filledCount >= slots.Length;
         public IReadOnlyList<Slot> Slots => slots;
         public int FilledCount => _filledCount;
+
+        private void OnEnable()
+        {
+            EventBus.Subscribe<LevelStartedEvent>(OnLevelStarted);
+        }
+
+        private void OnDisable()
+        {
+            EventBus.Unsubscribe<LevelStartedEvent>(OnLevelStarted);
+        }
+
+        private void OnLevelStarted(LevelStartedEvent _) => Clear();
 
         public void RemoveMatchedAndShift(int startIndex)
         {

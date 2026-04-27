@@ -24,6 +24,7 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: bfd56a7fb1a00469bbe52673aed18203, type: 2}
   - color: 5
     material: {fileID: 2100000, guid: b5214258659a24dbcb7d33b1858ccb42, type: 2}
+  outlineMaterial: {fileID: 2100000, guid: 82d755344726442f796eeb57973edc15, type: 2}
   moveSpeed: 20
   gridOffsetAmount: 0.75
   slotOffsetAmount: 0.5

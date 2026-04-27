@@ -18,20 +18,46 @@ namespace _Game.Scripts.Core.Unit
         private StateMachine<Unit>      _fsm;
         private CancellationTokenSource _cts;
 
+        private Material _baseMaterial;
+        private Material _outlineMaterial;
+        private bool     _outlineActive;
+
         public CancellationToken Token => _cts?.Token ?? CancellationToken.None;
 
         private void Awake() => _fsm = new StateMachine<Unit>(this);
 
-        public void Initialize(UnitColor unitColor, int cellX, int cellY, Material material)
+        public void Initialize(UnitColor unitColor, int cellX, int cellY, Material material, Material outlineMaterial)
         {
             color = unitColor;
             x     = cellX;
             y     = cellY;
 
-            renderer.sharedMaterial = material;
+            _baseMaterial    = material;
+            _outlineMaterial = outlineMaterial;
+
+            renderer.sharedMaterials = new[] { material };
+            _outlineActive = false;
+
             gameObject.name = $"Unit_{cellX}_{cellY}_{unitColor}";
 
             _fsm.ChangeState(UnitIdleState.Instance);
+        }
+
+        public void SetOutline()
+        {
+            if (_outlineActive) return;
+            if (!_outlineMaterial) return;
+
+            renderer.sharedMaterials = new[] { _baseMaterial, _outlineMaterial };
+            _outlineActive = true;
+        }
+
+        private void ClearOutline()
+        {
+            if (!_outlineActive) return;
+
+            renderer.sharedMaterials = new[] { _baseMaterial };
+            _outlineActive = false;
         }
 
         public void ChangeState(IState<Unit> next) => _fsm.ChangeState(next);
@@ -51,8 +77,10 @@ namespace _Game.Scripts.Core.Unit
             _cts?.Cancel();
             _cts?.Dispose();
             _cts = null;
+
+            ClearOutline();
         }
-        
+
         public void CancelAndResetToken()
         {
             _cts?.Cancel();

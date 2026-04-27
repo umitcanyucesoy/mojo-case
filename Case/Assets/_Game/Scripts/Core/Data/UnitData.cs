@@ -11,6 +11,7 @@ namespace _Game.Scripts.Core.Data
         [Header("Unit Settings")]
         public GameObject unitPrefab;
         public List<UnitMaterialEntry> materials = new();
+        public Material outlineMaterial;
         
         [Header("Movement Settings")]
         public float  moveSpeed = 6f;

@@ -33,13 +33,17 @@ namespace _Game.Scripts.Core.Unit
             EventBus.Subscribe<UnitClickedEvent>(OnUnitClicked);
             EventBus.Subscribe<UnitShiftedEvent>(OnUnitShifted);
             EventBus.Subscribe<UnitsMatchedEvent>(OnUnitsMatched);
+            EventBus.Subscribe<LevelStartedEvent>(OnLevelStarted);
+            EventBus.Subscribe<BoardEvaluatedEvent>(OnBoardEvaluated);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<UnitClickedEvent>(OnUnitClicked);
-            EventBus.Unsubscribe<UnitShiftedEvent>(OnUnitShifted); 
+            EventBus.Unsubscribe<UnitShiftedEvent>(OnUnitShifted);
             EventBus.Unsubscribe<UnitsMatchedEvent>(OnUnitsMatched);
+            EventBus.Unsubscribe<LevelStartedEvent>(OnLevelStarted);
+            EventBus.Unsubscribe<BoardEvaluatedEvent>(OnBoardEvaluated);
         }
 
         public void Initialize(ISlotController slotController)
@@ -49,6 +53,8 @@ namespace _Game.Scripts.Core.Unit
 
         private void OnUnitShifted(UnitShiftedEvent e) => ShiftUnitVisual(e.unit, e.slot).Forget();
         private void OnUnitsMatched(UnitsMatchedEvent e) => MatchVisualsAsync(e).Forget();
+        private void OnLevelStarted(LevelStartedEvent _) => RefreshOutlines();
+        private void OnBoardEvaluated(BoardEvaluatedEvent _) => RefreshOutlines();
 
         private void OnUnitClicked(UnitClickedEvent e)
         {
@@ -62,6 +68,7 @@ namespace _Game.Scripts.Core.Unit
             _grid.GetTile(unit.x, unit.y)?.ClearUnit();
 
             MoveUnit(unit, path, slot).Forget();
+            RefreshOutlines();
         }
 
         private async UniTask MoveUnit(Unit unit, List<Vector2Int> path, Slot.Slot slot)
@@ -222,7 +229,7 @@ namespace _Game.Scripts.Core.Unit
                     var tile = _grid.GetTile(x, y);
 
                     unit.transform.position = tile.transform.position;
-                    unit.Initialize(color, x, y, unitData.GetMaterial(color));
+                    unit.Initialize(color, x, y, unitData.GetMaterial(color), unitData.outlineMaterial);
 
                     tile.SetUnit(unit);
                     _activeUnits.Add(unit);
@@ -238,6 +245,21 @@ namespace _Game.Scripts.Core.Unit
                 _pool.Release(_activeUnits[i].gameObject);
 
             _activeUnits.Clear();
+        }
+
+        private void RefreshOutlines()
+        {
+            if (_grid == null) return;
+
+            for (var i = 0; i < _activeUnits.Count; i++)
+            {
+                var unit = _activeUnits[i];
+                if (!unit) continue;
+                if (!unit.IsIdle) continue;
+                if (!_grid.TryFindExitPath(unit.x, unit.y, out _)) continue;
+
+                unit.SetOutline();
+            }
         }
 
         private static async UniTask AwaitTween(Tween tween, CancellationToken token)

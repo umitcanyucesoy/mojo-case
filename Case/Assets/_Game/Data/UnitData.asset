@@ -18,9 +18,18 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: efd453fed15874b078412568e9c5d2c5, type: 2}
   - color: 2
     material: {fileID: 2100000, guid: f9283f4d343f4420785662535a67d854, type: 2}
+  - color: 3
+    material: {fileID: 2100000, guid: 05c8745ffd4d64fd0894494ccf9ac1ca, type: 2}
+  - color: 4
+    material: {fileID: 2100000, guid: bfd56a7fb1a00469bbe52673aed18203, type: 2}
+  - color: 5
+    material: {fileID: 2100000, guid: b5214258659a24dbcb7d33b1858ccb42, type: 2}
   moveSpeed: 20
   gridOffsetAmount: 0.75
   slotOffsetAmount: 0.5
   shiftJumpPower: 0.5
   shiftNumJumps: 1
   shiftDuration: 0.2
+  matchRiseAmount: 1.5
+  matchRiseDuration: 0.25
+  matchMergeDuration: 0.15

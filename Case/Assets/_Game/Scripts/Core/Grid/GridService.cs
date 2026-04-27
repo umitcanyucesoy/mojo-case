@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using _Game.Scripts.Core.Data;
 using _Game.Scripts.Core.Enums;
 using UnityEngine;
+using LevelData = _Game.Scripts.Core.Data.LevelData;
 
 namespace _Game.Scripts.Core.Grid
 {
@@ -33,6 +34,9 @@ namespace _Game.Scripts.Core.Grid
             var cellSize = _tileData.cellSize;
 
             _grid = new Tile[width, height];
+
+            var offsetX = (width - 1) * cellSize * 0.5f;
+            _root.position = new Vector3(-offsetX, 0f, 0f);
 
             for (var x = 0; x < width; x++)
             {

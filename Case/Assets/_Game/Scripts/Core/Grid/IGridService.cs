@@ -3,6 +3,7 @@ using _Game.Scripts.Core.Data;
 using _Game.Scripts.Core.Level;
 using _Game.Scripts.Service;
 using UnityEngine;
+using LevelData = _Game.Scripts.Core.Data.LevelData;
 
 namespace _Game.Scripts.Core.Grid
 {

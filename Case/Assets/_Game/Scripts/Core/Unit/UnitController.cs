@@ -11,6 +11,7 @@ using _Game.Scripts.Service;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using UnityEngine;
+using LevelData = _Game.Scripts.Core.Data.LevelData;
 
 namespace _Game.Scripts.Core.Unit
 {

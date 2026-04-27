@@ -7,6 +7,6 @@ namespace _Game.Scripts.Core.Enums
         Red    = 2,
         Yellow = 3,
         Purple = 4,
-        Orange = 5,
+        Green = 5,
     }
 }

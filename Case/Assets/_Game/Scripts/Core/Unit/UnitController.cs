@@ -24,6 +24,9 @@ namespace _Game.Scripts.Core.Unit
         private IPoolService    _pool;
         private IGridService    _grid;
         private ISlotController _slots;
+        private int             _inFlightCount;
+
+        public bool HasInFlightUnits => _inFlightCount > 0;
 
         private void OnEnable()
         {

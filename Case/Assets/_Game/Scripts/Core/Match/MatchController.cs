@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace _Game.Scripts.Core.Match
 {
-    public class MatchController : MonoBehaviour
+    public class MatchController : MonoBehaviour, IMatchController
     {
         private ISlotController _slotController;
 
@@ -19,6 +19,7 @@ namespace _Game.Scripts.Core.Match
         private void OnUnitSlotted(UnitSlottedEvent e)
         {
             CheckForMatches();
+            EventBus.Publish(new BoardEvaluatedEvent());
         }
 
         private void CheckForMatches()

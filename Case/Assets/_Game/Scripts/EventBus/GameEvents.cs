@@ -29,5 +29,9 @@ namespace _Game.Scripts.Events
         public LevelData levelData;
     }
 
+    public struct BoardEvaluatedEvent : IEvent { }
+
     public struct GameWonEvent : IEvent { }
+
+    public struct GameLostEvent : IEvent { }
 }

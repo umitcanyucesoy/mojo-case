@@ -735,18 +735,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e74e4bd6eebaa40d1902e69739bbba65, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _tileData: {fileID: 11400000, guid: 4f24d7f9bb9e5467385148b683c66a2c, type: 2}
-  _poolData: {fileID: 11400000, guid: ea248f16bce744dc88063e9267664425, type: 2}
+  tileData: {fileID: 11400000, guid: 4f24d7f9bb9e5467385148b683c66a2c, type: 2}
+  poolData: {fileID: 11400000, guid: ea248f16bce744dc88063e9267664425, type: 2}
   camera: {fileID: 330585545}
-  _unitLayer:
+  unitLayer:
     serializedVersion: 2
     m_Bits: 64
-  _levelController: {fileID: 752645970}
-  _unitController: {fileID: 933493721}
-  _slotController: {fileID: 251067066}
-  _matchController: {fileID: 519267870}
-  _gameFlowController: {fileID: 1278170529}
-  _uiController: {fileID: 658046791}
+  levelController: {fileID: 752645970}
+  unitController: {fileID: 933493721}
+  slotController: {fileID: 251067066}
+  matchController: {fileID: 519267870}
+  gameFlowController: {fileID: 1278170529}
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -1114,6 +1113,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   winPanel: {fileID: 793297154}
+  losePanel: {fileID: 921670016}
 --- !u!1001 &696753451
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -2,6 +2,7 @@ using _Game.Scripts.Core.Data;
 using _Game.Scripts.Core.Grid;
 using _Game.Scripts.Core.Input;
 using _Game.Scripts.Core.Level;
+using _Game.Scripts.Core.Match;
 using _Game.Scripts.Core.Pool;
 using _Game.Scripts.Core.Slot;
 using _Game.Scripts.Core.Unit;
@@ -24,6 +25,7 @@ namespace _Game.Scripts.Launch
         [SerializeField] private LevelController _levelController;
         [SerializeField] private UnitController  _unitController;
         [SerializeField] private SlotController  _slotController;
+        [SerializeField] private MatchController _matchController;
 
         private void Awake()
         {
@@ -43,9 +45,11 @@ namespace _Game.Scripts.Launch
             ServiceLocator.Register<IInputService>(new InputService(camera, _unitLayer));
         }
 
+        // Setup metodu içerisinde initialize edin:
         private void Setup()
         {
             _unitController.Initialize(_slotController);
+            _matchController.Initialize(_slotController); // YENİ EKLENDİ
             _levelController.Initialize(_unitController);
         }
     }

@@ -16,7 +16,7 @@ namespace _Game.Scripts.Core.Unit
 {
     public class UnitController : MonoBehaviour, IUnitController
     {
-        [SerializeField] private UnitData _unitData;
+        [SerializeField] private UnitData unitData;
 
         private readonly List<Unit> _activeUnits = new();
 
@@ -24,13 +24,27 @@ namespace _Game.Scripts.Core.Unit
         private IGridService    _grid;
         private ISlotController _slots;
 
-        private void OnEnable()  => EventBus.Subscribe<UnitClickedEvent>(OnUnitClicked);
-        private void OnDisable() => EventBus.Unsubscribe<UnitClickedEvent>(OnUnitClicked);
+        private void OnEnable()
+        {
+            EventBus.Subscribe<UnitClickedEvent>(OnUnitClicked);
+            EventBus.Subscribe<UnitShiftedEvent>(OnUnitShifted);
+            EventBus.Subscribe<UnitsMatchedEvent>(OnUnitsMatched);
+        }
+
+        private void OnDisable()
+        {
+            EventBus.Unsubscribe<UnitClickedEvent>(OnUnitClicked);
+            EventBus.Unsubscribe<UnitShiftedEvent>(OnUnitShifted); 
+            EventBus.Unsubscribe<UnitsMatchedEvent>(OnUnitsMatched);
+        }
 
         public void Initialize(ISlotController slotController)
         {
             _slots = slotController;
         }
+
+        private void OnUnitShifted(UnitShiftedEvent e) => ShiftUnitVisual(e.unit, e.slot).Forget();
+        private void OnUnitsMatched(UnitsMatchedEvent e) => MatchVisualsAsync(e).Forget();
 
         private void OnUnitClicked(UnitClickedEvent e)
         {
@@ -49,17 +63,16 @@ namespace _Game.Scripts.Core.Unit
         private async UniTask MoveUnit(Unit unit, List<Vector2Int> path, Slot.Slot slot)
         {
             var token = unit.Token;
-            var speed = _unitData.moveSpeed;
+            var speed = unitData.moveSpeed;
 
             unit.ChangeState(UnitRunState.Instance);
-
             var tr = unit.transform;
 
             var gridLeg = new Vector3[path.Count];
             for (var i = 0; i < path.Count; i++)
             {
                 var tile = _grid.GetTile(path[i].x, path[i].y);
-                gridLeg[i] = tile != null ? tile.transform.position : tr.position;
+                gridLeg[i] = tile ? tile.transform.position : tr.position;
             }
 
             var exitPos = path.Count > 0 ? gridLeg[path.Count - 1] : tr.position;
@@ -72,15 +85,15 @@ namespace _Game.Scripts.Core.Unit
                     .SetLookAt(0.01f, Vector3.back, Vector3.up);
 
                 await AwaitTween(gridTween, token);
-                if (token.IsCancellationRequested) return;
+                
+                if (token.IsCancellationRequested) return; 
             }
 
             var targetPositions = new List<Vector3>();
-
             float xDelta = Mathf.Abs(exitPos.x - slot.transform.position.x);
             float curveMultiplier = Mathf.Clamp(xDelta * 0.5f, 1f, 2f); 
-            Vector3 shooterTileOffset = Vector3.back * (_unitData.gridOffsetAmount * curveMultiplier);
-            Vector3 standingTileOffset = Vector3.forward * (_unitData.slotOffsetAmount * curveMultiplier);
+            Vector3 shooterTileOffset = Vector3.back * (unitData.gridOffsetAmount * curveMultiplier);
+            Vector3 standingTileOffset = Vector3.forward * (unitData.slotOffsetAmount * curveMultiplier);
 
             targetPositions.Add(exitPos + shooterTileOffset);
             targetPositions.Add(slot.transform.position + standingTileOffset);
@@ -92,14 +105,95 @@ namespace _Game.Scripts.Core.Unit
                 .SetLookAt(0.01f, Vector3.back, Vector3.up);
 
             await AwaitTween(pathTween, token);
-            if (token.IsCancellationRequested) return;
+            if (token.IsCancellationRequested) return; 
             
             tr.position = slot.transform.position;
             var rotateTween = tr.DOLocalRotate(Vector3.zero, 0.1f); 
+            
             await AwaitTween(rotateTween, token);
             if (token.IsCancellationRequested) return;
 
             unit.ChangeState(UnitSlottedState.Instance);
+            
+            EventBus.Publish(new UnitSlottedEvent { unit = unit }); 
+        }
+
+        private async UniTask ShiftUnitVisual(Unit unit, Slot.Slot slot)
+        {
+            unit.CancelAndResetToken();
+            var token = unit.Token; 
+            
+            unit.transform.DOLocalRotate(Vector3.zero, 0.1f);
+            
+            var jumpTween = unit.transform.DOJump(
+                    slot.transform.position, 
+                    unitData.shiftJumpPower, 
+                    unitData.shiftNumJumps, 
+                    unitData.shiftDuration)
+                .SetEase(Ease.OutQuad);
+
+            await AwaitTween(jumpTween, token);
+            
+            if (token.IsCancellationRequested) return;
+            
+            unit.transform.position = slot.transform.position;
+            unit.ChangeState(UnitSlottedState.Instance);
+            
+            EventBus.Publish(new UnitSlottedEvent { unit = unit });
+        }
+
+        private async UniTask MatchVisualsAsync(UnitsMatchedEvent e)
+        {
+            var u1 = e.unit1;
+            var u2 = e.unit2;
+            var u3 = e.unit3;
+
+            u1.transform.DOKill();
+            u2.transform.DOKill();
+            u3.transform.DOKill();
+
+            u1.ChangeState(UnitJumpState.Instance);
+            u2.ChangeState(UnitJumpState.Instance);
+            u3.ChangeState(UnitJumpState.Instance);
+
+            var centerPos = u2.transform.position;
+            var elevatedCenterPos = centerPos + (Vector3.up * unitData.matchRiseAmount); 
+
+            var r1 = u1.transform.DOMoveY(
+                u1.transform.position.y + unitData.matchRiseAmount, unitData.matchRiseDuration)
+                .SetEase(Ease.OutQuad);
+            var r2 = u2.transform.DOMoveY(
+                u2.transform.position.y + unitData.matchRiseAmount, unitData.matchRiseDuration)
+                .SetEase(Ease.OutQuad);
+            var r3 = u3.transform.DOMoveY
+                    (u3.transform.position.y + unitData.matchRiseAmount, unitData.matchRiseDuration)
+                .SetEase(Ease.OutQuad);
+
+            await UniTask.WhenAll(
+                AwaitTween(r1, u1.Token),
+                AwaitTween(r2, u2.Token),
+                AwaitTween(r3, u3.Token)
+            );
+
+            if (u1.Token.IsCancellationRequested || u2.Token.IsCancellationRequested || u3.Token.IsCancellationRequested) return;
+
+            var m1 = u1.transform.DOMove(
+                elevatedCenterPos, unitData.matchMergeDuration).SetEase(Ease.InBack);
+            var m3 = u3.transform.DOMove(
+                elevatedCenterPos, unitData.matchMergeDuration).SetEase(Ease.InBack);
+            
+            await UniTask.WhenAll(
+                AwaitTween(m1, u1.Token),
+                AwaitTween(m3, u3.Token)
+            );
+
+            u1.transform.localScale = Vector3.one;
+            u2.transform.localScale = Vector3.one;
+            u3.transform.localScale = Vector3.one;
+
+            _pool.Release(u1.gameObject);
+            _pool.Release(u2.gameObject);
+            _pool.Release(u3.gameObject);
         }
 
         public void SpawnUnits(LevelData levelData)
@@ -116,11 +210,11 @@ namespace _Game.Scripts.Core.Unit
                     var color = levelData.GetColor(x, y);
                     if (color == UnitColor.None) continue;
 
-                    var unit = _pool.Get<Unit>(_unitData.unitPrefab);
+                    var unit = _pool.Get<Unit>(unitData.unitPrefab);
                     var tile = _grid.GetTile(x, y);
 
                     unit.transform.position = tile.transform.position;
-                    unit.Initialize(color, x, y, _unitData.GetMaterial(color));
+                    unit.Initialize(color, x, y, unitData.GetMaterial(color));
 
                     tile.SetUnit(unit);
                     _activeUnits.Add(unit);

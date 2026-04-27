@@ -16,6 +16,16 @@ namespace _Game.Scripts.Core.Data
         public float  moveSpeed = 6f;
         public float gridOffsetAmount   = 1.5f;
         public float slotOffsetAmount  = 1f;
+        
+        [Header("Shift Animation Settings")]
+        public float shiftJumpPower = 0.5f;
+        public int   shiftNumJumps  = 1;
+        public float shiftDuration  = 0.2f;
+        
+        [Header("Match Polish Settings")]
+        public float matchRiseAmount = 1.5f;    
+        public float matchRiseDuration = 0.25f;  
+        public float matchMergeDuration = 0.15f;
 
         public Material GetMaterial(UnitColor color)
         {

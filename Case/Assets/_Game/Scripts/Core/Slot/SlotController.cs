@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using _Game.Scripts.Events;
 using UnityEngine;
 
 namespace _Game.Scripts.Core.Slot
@@ -7,26 +9,70 @@ namespace _Game.Scripts.Core.Slot
         [SerializeField] private Slot[] slots = new Slot[7];
 
         private int _filledCount;
-
+        
         public bool IsFull => _filledCount >= slots.Length;
+        public IReadOnlyList<Slot> Slots => slots;
+        public int FilledCount => _filledCount;
+
+        public void RemoveMatchedAndShift(int startIndex)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                slots[startIndex + i].ClearUnit();
+            }
+
+            for (int i = startIndex + 3; i < _filledCount; i++)
+            {
+                var unitToShift = slots[i].CurrentUnit;
+                var targetSlot = slots[i - 3];
+
+                targetSlot.SetUnit(unitToShift); 
+                slots[i].ClearUnit();            
+
+                EventBus.Publish(new UnitShiftedEvent
+                {
+                    unit = unitToShift,
+                    slot = targetSlot
+                });
+            }
+
+            _filledCount -= 3;
+        }
 
         public bool TryReserveSlot(Unit.Unit unit, out Slot slot)
         {
             slot = null;
             if (IsFull) return false;
 
-            var emptyIndex = -1;
-            for (var i = 0; i < slots.Length; i++)
+            int targetIndex = _filledCount; 
+            for (int i = _filledCount - 1; i >= 0; i--)
             {
-                if (Equals(slots[i].CurrentUnit, unit)) return false;
-                if (slots[i].IsEmpty && emptyIndex == -1) emptyIndex = i;
+                if (slots[i].CurrentUnit && slots[i].CurrentUnit.color == unit.color)
+                {
+                    targetIndex = i + 1;
+                    break;
+                }
             }
 
-            if (emptyIndex == -1) return false;
+            for (int i = _filledCount - 1; i >= targetIndex; i--)
+            {
+                var unitToShift = slots[i].CurrentUnit;
+                var nextSlot = slots[i + 1];
 
-            slot = slots[emptyIndex];
+                nextSlot.SetUnit(unitToShift);
+                slots[i].ClearUnit();         
+
+                EventBus.Publish(new UnitShiftedEvent
+                {
+                    unit = unitToShift,
+                    slot = nextSlot
+                });
+            }
+
+            slot = slots[targetIndex];
             slot.SetUnit(unit);
             _filledCount++;
+
             return true;
         }
 

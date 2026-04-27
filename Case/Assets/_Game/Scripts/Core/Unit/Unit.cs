@@ -37,6 +37,7 @@ namespace _Game.Scripts.Core.Unit
         public void ChangeState(IState<Unit> next) => _fsm.ChangeState(next);
 
         public bool IsIdle => _fsm.Current == UnitIdleState.Instance;
+        public bool IsSlotted => _fsm.Current == UnitSlottedState.Instance;
 
         public void OnSpawn()
         {
@@ -50,6 +51,13 @@ namespace _Game.Scripts.Core.Unit
             _cts?.Cancel();
             _cts?.Dispose();
             _cts = null;
+        }
+        
+        public void CancelAndResetToken()
+        {
+            _cts?.Cancel();
+            _cts?.Dispose();
+            _cts = new CancellationTokenSource();
         }
     }
 }

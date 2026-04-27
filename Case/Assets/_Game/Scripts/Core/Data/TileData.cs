@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace _Game.Scripts.Core.Grid
+namespace _Game.Scripts.Core.Data
 {
     [CreateAssetMenu(menuName = "Game/Tile Data", fileName = "TileData")]
     public class TileData : ScriptableObject

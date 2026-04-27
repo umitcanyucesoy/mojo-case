@@ -5,6 +5,7 @@ using _Game.Scripts.Core.Input;
 using _Game.Scripts.Core.Level;
 using _Game.Scripts.Core.Match;
 using _Game.Scripts.Core.Pool;
+using _Game.Scripts.Core.Save;
 using _Game.Scripts.Core.Slot;
 using _Game.Scripts.Core.UI;
 using _Game.Scripts.Core.Unit;
@@ -49,6 +50,7 @@ namespace _Game.Scripts.Launch
 
         private void RegisterServices()
         {
+            ServiceLocator.Register<ISaveService>(new SaveService());
             ServiceLocator.Register<IPoolService>(new PoolService(poolData));
             ServiceLocator.Register<IGridService>(new GridService(tileData));
             ServiceLocator.Register<IInputService>(new InputService(camera, unitLayer));

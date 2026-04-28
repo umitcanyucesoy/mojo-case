@@ -4,6 +4,7 @@ using _Game.Scripts.Core.Grid;
 using _Game.Scripts.Core.Unit;
 using _Game.Scripts.Events;
 using _Game.Scripts.Service;
+using _Game.Scripts.Core.Save; 
 using UnityEngine;
 using LevelData = _Game.Scripts.Core.Data.LevelData;
 
@@ -15,6 +16,7 @@ namespace _Game.Scripts.Core.Level
         [SerializeField] private int             currentLevelIndex;
 
         private IUnitController _unitController;
+        private ISaveService    _saveService; 
 
         public int CurrentLevelIndex => currentLevelIndex;
         public int LevelCount => levels.Count;
@@ -34,6 +36,9 @@ namespace _Game.Scripts.Core.Level
         public void Initialize(IUnitController unitController)
         {
             _unitController = unitController;
+            _saveService = ServiceLocator.Get<ISaveService>(); 
+
+            currentLevelIndex = _saveService.GetInt(SaveData.CurrentLevel, 0);
         }
 
         public void StartLevel() => StartLevel(currentLevelIndex);
@@ -41,6 +46,9 @@ namespace _Game.Scripts.Core.Level
         public void StartLevel(int index)
         {
             currentLevelIndex = index;
+
+            _saveService?.SetInt(SaveData.CurrentLevel, currentLevelIndex);
+            _saveService?.Save();
 
             var level = levels[index];
             var grid  = ServiceLocator.Get<IGridService>();

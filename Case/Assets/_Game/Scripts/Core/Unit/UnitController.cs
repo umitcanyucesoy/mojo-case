@@ -94,6 +94,8 @@ namespace _Game.Scripts.Core.Unit
 
             _particles?.Play(ParticleId.HiddenVFX, neighbor.transform.position);
             neighbor.SetHidden(false);
+
+            RevealJumpAsync(neighbor).Forget();
         }
 
         private async UniTask MoveUnit(Unit unit, List<Vector2Int> path, Slot.Slot slot)
@@ -164,6 +166,32 @@ namespace _Game.Scripts.Core.Unit
             {
                 if (trail) _pool.Release(trail);
             }
+        }
+
+        private async UniTask RevealJumpAsync(Unit unit)
+        {
+            unit.CancelAndResetToken();
+            var token = unit.Token;
+
+            unit.ChangeState(UnitJumpState.Instance);
+            var startY = unit.transform.position.y;
+            var riseAmount = 0.6f;
+            var halfDuration = 0.25f;
+
+            var riseTween = unit.transform.DOMoveY(startY + riseAmount, halfDuration)
+                .SetEase(Ease.OutQuad);
+            
+            await AwaitTween(riseTween, token);
+            if (token.IsCancellationRequested) return;
+
+            var fallTween = unit.transform.DOMoveY(startY, halfDuration)
+                .SetEase(Ease.InQuad);
+                
+            await AwaitTween(fallTween, token);
+            if (token.IsCancellationRequested) return;
+
+            unit.ChangeState(UnitIdleState.Instance);
+            RefreshOutlines();
         }
 
         private async UniTask ShiftUnitVisual(Unit unit, Slot.Slot slot)

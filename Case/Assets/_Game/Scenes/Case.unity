@@ -1115,6 +1115,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   winPanel: {fileID: 793297154}
   losePanel: {fileID: 921670016}
+  levelInfoText: {fileID: 145893998}
 --- !u!1001 &696753451
 PrefabInstance:
   m_ObjectHideFlags: 0

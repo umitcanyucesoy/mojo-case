@@ -1,4 +1,5 @@
 using _Game.Scripts.Events;
+using TMPro;
 using UnityEngine;
 
 namespace _Game.Scripts.Core.UI
@@ -7,17 +8,20 @@ namespace _Game.Scripts.Core.UI
     {
         [SerializeField] private GameObject winPanel;
         [SerializeField] private GameObject losePanel;
+        [SerializeField] private TMP_Text   levelInfoText;
 
         private void OnEnable()
         {
             EventBus.Subscribe<GameWonEvent>(OnGameWon);
             EventBus.Subscribe<GameLostEvent>(OnGameLost);
+            EventBus.Subscribe<LevelStartedEvent>(OnLevelStarted);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<GameWonEvent>(OnGameWon);
             EventBus.Unsubscribe<GameLostEvent>(OnGameLost);
+            EventBus.Unsubscribe<LevelStartedEvent>(OnLevelStarted);
         }
 
         public void ShowWinPanel()
@@ -50,5 +54,6 @@ namespace _Game.Scripts.Core.UI
 
         private void OnGameWon(GameWonEvent e) => ShowWinPanel();
         private void OnGameLost(GameLostEvent e) => ShowLosePanel();
+        private void OnLevelStarted(LevelStartedEvent e) => levelInfoText.text = $"Level {e.levelIndex + 1}";
     }
 }

@@ -48,7 +48,7 @@ namespace _Game.Scripts.Core.Level
             grid.BuildGrid(level);
             _unitController.SpawnUnits(level);
 
-            EventBus.Publish(new LevelStartedEvent { levelData = level });
+            EventBus.Publish(new LevelStartedEvent { levelData = level, levelIndex = index });
         }
 
         public void NextLevel()

@@ -109,11 +109,11 @@ namespace _Game.Scripts.Core.Unit
                 var targetPositions = new List<Vector3>();
                 float xDelta = Mathf.Abs(exitPos.x - slot.transform.position.x);
                 float curveMultiplier = Mathf.Clamp(xDelta * 0.5f, 1f, 2f);
-                Vector3 shooterTileOffset = Vector3.back * (unitData.gridOffsetAmount * curveMultiplier);
-                Vector3 standingTileOffset = Vector3.forward * (unitData.slotOffsetAmount * curveMultiplier);
+                Vector3 tileOffset = Vector3.back * (unitData.gridOffsetAmount * curveMultiplier);
+                Vector3 slotOffsetAmount = Vector3.forward * (unitData.slotOffsetAmount * curveMultiplier);
 
-                targetPositions.Add(exitPos + shooterTileOffset);
-                targetPositions.Add(slot.transform.position + standingTileOffset);
+                targetPositions.Add(exitPos + tileOffset);
+                targetPositions.Add(slot.transform.position + slotOffsetAmount);
                 targetPositions.Add(slot.transform.position);
 
                 var pathTween = tr.DOPath(targetPositions.ToArray(), speed, PathType.CatmullRom, PathMode.Full3D, 50, Color.black)

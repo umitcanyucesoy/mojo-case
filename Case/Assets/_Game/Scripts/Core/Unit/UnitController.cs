@@ -61,9 +61,15 @@ namespace _Game.Scripts.Core.Unit
             var unit = e.unit;
             if (_grid == null || _slots == null) return;
             if (!unit.IsIdle) return;
-            if (unit.IsHidden) return;
 
-            if (!_grid.TryFindExitPath(unit.x, unit.y, out var path)) return;
+            bool hasPath = _grid.TryFindExitPath(unit.x, unit.y, out var path);
+
+            if (unit.IsHidden || !hasPath)
+            {
+                ShakeUnit(unit);
+                return;
+            }
+
             if (!_slots.TryReserveSlot(unit, out var slot)) return;
 
             _grid.GetTile(unit.x, unit.y)?.ClearUnit();
@@ -318,6 +324,12 @@ namespace _Game.Scripts.Core.Unit
                 _pool.Release(_activeUnits[i].gameObject);
 
             _activeUnits.Clear();
+        }
+
+        private void ShakeUnit(Unit unit)
+        {
+            unit.transform.DOKill(true);
+            unit.transform.DOPunchRotation(new Vector3(0, 0, 7f), 0.3f, vibrato: 10, elasticity: 1f);
         }
 
         private void RefreshOutlines()

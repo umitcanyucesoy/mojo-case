@@ -4,6 +4,7 @@ using _Game.Scripts.Core.Grid;
 using _Game.Scripts.Core.Input;
 using _Game.Scripts.Core.Level;
 using _Game.Scripts.Core.Match;
+using _Game.Scripts.Core.Particle;
 using _Game.Scripts.Core.Pool;
 using _Game.Scripts.Core.Save;
 using _Game.Scripts.Core.Slot;
@@ -19,6 +20,7 @@ namespace _Game.Scripts.Launch
         [Header("Configs")]
         [SerializeField] private TileData tileData;
         [SerializeField] private PoolData poolData;
+        [SerializeField] private ParticleData particleData;
 
         [Header("Input")]
         [SerializeField] private new Camera    camera;
@@ -51,10 +53,12 @@ namespace _Game.Scripts.Launch
         private void RegisterServices()
         {
             ServiceLocator.Register<ISaveService>(new SaveService());
-            ServiceLocator.Register<IPoolService>(new PoolService(poolData));
+            var poolService = new PoolService(poolData);
+            ServiceLocator.Register<IPoolService>(poolService);
             ServiceLocator.Register<IGridService>(new GridService(tileData));
             ServiceLocator.Register<IInputService>(new InputService(camera, unitLayer));
-            
+            ServiceLocator.Register<IParticleService>(new ParticleService(particleData, poolService));
+
             _levelController = levelController;
             _unitController = unitController;
             _slotController = slotController;

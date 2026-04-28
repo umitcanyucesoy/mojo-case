@@ -37,6 +37,12 @@ namespace _Game.Scripts.Core.Data
             }
             return null;
         }
+
+        public Color GetTintColor(UnitColor color)
+        {
+            var mat = GetMaterial(color);
+            return mat ? mat.color : Color.white;
+        }
     }
 
     [Serializable]

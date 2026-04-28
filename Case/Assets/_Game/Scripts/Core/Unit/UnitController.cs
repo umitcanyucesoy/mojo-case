@@ -3,6 +3,7 @@ using System.Threading;
 using _Game.Scripts.Core.Data;
 using _Game.Scripts.Core.Enums;
 using _Game.Scripts.Core.Grid;
+using _Game.Scripts.Core.Particle;
 using _Game.Scripts.Core.Pool;
 using _Game.Scripts.Core.Slot;
 using _Game.Scripts.Core.Unit.States;
@@ -21,10 +22,11 @@ namespace _Game.Scripts.Core.Unit
 
         private readonly List<Unit> _activeUnits = new();
 
-        private IPoolService    _pool;
-        private IGridService    _grid;
-        private ISlotController _slots;
-        private int             _inFlightCount;
+        private IPoolService     _pool;
+        private IGridService     _grid;
+        private IParticleService _particles;
+        private ISlotController  _slots;
+        private int              _inFlightCount;
 
         public bool HasInFlightUnits => _inFlightCount > 0;
 
@@ -79,54 +81,66 @@ namespace _Game.Scripts.Core.Unit
             unit.ChangeState(UnitRunState.Instance);
             var tr = unit.transform;
 
-            var gridLeg = new Vector3[path.Count];
-            for (var i = 0; i < path.Count; i++)
-            {
-                var tile = _grid.GetTile(path[i].x, path[i].y);
-                gridLeg[i] = tile ? tile.transform.position : tr.position;
-            }
+            GameObject trail = _particles?.Play(ParticleId.UnitMoveVFX, tr, unitData.GetTintColor(unit.color));
 
-            var exitPos = path.Count > 0 ? gridLeg[path.Count - 1] : tr.position;
-
-            if (path.Count > 0)
+            try
             {
-                var gridTween = tr.DOPath(gridLeg, speed, PathType.Linear)
-                    .SetSpeedBased(true)
+                var gridLeg = new Vector3[path.Count];
+                for (var i = 0; i < path.Count; i++)
+                {
+                    var tile = _grid.GetTile(path[i].x, path[i].y);
+                    gridLeg[i] = tile ? tile.transform.position : tr.position;
+                }
+
+                var exitPos = path.Count > 0 ? gridLeg[path.Count - 1] : tr.position;
+
+                if (path.Count > 0)
+                {
+                    var gridTween = tr.DOPath(gridLeg, speed, PathType.Linear)
+                        .SetSpeedBased(true)
+                        .SetEase(Ease.Linear)
+                        .SetLookAt(0.01f, Vector3.back, Vector3.up);
+
+                    await AwaitTween(gridTween, token);
+
+                    if (token.IsCancellationRequested) return;
+                }
+
+                var targetPositions = new List<Vector3>();
+                float xDelta = Mathf.Abs(exitPos.x - slot.transform.position.x);
+                float curveMultiplier = Mathf.Clamp(xDelta * 0.5f, 1f, 2f);
+                Vector3 shooterTileOffset = Vector3.back * (unitData.gridOffsetAmount * curveMultiplier);
+                Vector3 standingTileOffset = Vector3.forward * (unitData.slotOffsetAmount * curveMultiplier);
+
+                targetPositions.Add(exitPos + shooterTileOffset);
+                targetPositions.Add(slot.transform.position + standingTileOffset);
+                targetPositions.Add(slot.transform.position);
+
+                var pathTween = tr.DOPath(targetPositions.ToArray(), speed, PathType.CatmullRom, PathMode.Full3D, 50, Color.black)
                     .SetEase(Ease.Linear)
+                    .SetSpeedBased(true)
                     .SetLookAt(0.01f, Vector3.back, Vector3.up);
 
-                await AwaitTween(gridTween, token);
-                
-                if (token.IsCancellationRequested) return; 
+                await AwaitTween(pathTween, token);
+                if (token.IsCancellationRequested) return;
+
+                tr.position = slot.transform.position;
+                var rotateTween = tr.DOLocalRotate(Vector3.zero, 0.1f);
+
+                await AwaitTween(rotateTween, token);
+                if (token.IsCancellationRequested) return;
+
+                unit.ChangeState(UnitSlottedState.Instance);
+
+                _particles?.Stop(trail);
+                trail = null;
+
+                EventBus.Publish(new UnitSlottedEvent { unit = unit });
             }
-
-            var targetPositions = new List<Vector3>();
-            float xDelta = Mathf.Abs(exitPos.x - slot.transform.position.x);
-            float curveMultiplier = Mathf.Clamp(xDelta * 0.5f, 1f, 2f); 
-            Vector3 shooterTileOffset = Vector3.back * (unitData.gridOffsetAmount * curveMultiplier);
-            Vector3 standingTileOffset = Vector3.forward * (unitData.slotOffsetAmount * curveMultiplier);
-
-            targetPositions.Add(exitPos + shooterTileOffset);
-            targetPositions.Add(slot.transform.position + standingTileOffset);
-            targetPositions.Add(slot.transform.position);
-
-            var pathTween = tr.DOPath(targetPositions.ToArray(), speed, PathType.CatmullRom, PathMode.Full3D, 50, Color.black)
-                .SetEase(Ease.Linear)
-                .SetSpeedBased(true)
-                .SetLookAt(0.01f, Vector3.back, Vector3.up);
-
-            await AwaitTween(pathTween, token);
-            if (token.IsCancellationRequested) return; 
-            
-            tr.position = slot.transform.position;
-            var rotateTween = tr.DOLocalRotate(Vector3.zero, 0.1f); 
-            
-            await AwaitTween(rotateTween, token);
-            if (token.IsCancellationRequested) return;
-
-            unit.ChangeState(UnitSlottedState.Instance);
-            
-            EventBus.Publish(new UnitSlottedEvent { unit = unit }); 
+            finally
+            {
+                if (trail) _pool.Release(trail);
+            }
         }
 
         private async UniTask ShiftUnitVisual(Unit unit, Slot.Slot slot)
@@ -188,6 +202,12 @@ namespace _Game.Scripts.Core.Unit
 
             if (u1.Token.IsCancellationRequested || u2.Token.IsCancellationRequested || u3.Token.IsCancellationRequested) return;
 
+            var matchTint = unitData.GetTintColor(u2.color);
+            var star = _particles?.Play(ParticleId.StarExplosion, u2.transform, matchTint);
+            var pop  = _particles?.Play(ParticleId.UnitMatchPop, u2.transform, matchTint);
+            if (star) star.transform.SetParent(null, true);
+            if (pop)  pop.transform.SetParent(null, true);
+
             var m1 = u1.transform.DOMove(
                 elevatedCenterPos, unitData.matchMergeDuration).SetEase(Ease.InBack);
             var m3 = u3.transform.DOMove(
@@ -215,6 +235,7 @@ namespace _Game.Scripts.Core.Unit
         {
             _pool ??= ServiceLocator.Get<IPoolService>();
             _grid ??= ServiceLocator.Get<IGridService>();
+            _particles ??= ServiceLocator.Get<IParticleService>();
 
             DespawnAll();
 

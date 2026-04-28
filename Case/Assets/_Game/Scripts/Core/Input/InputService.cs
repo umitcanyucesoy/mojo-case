@@ -6,11 +6,11 @@ namespace _Game.Scripts.Core.Input
 {
     public class InputService : IInputService
     {
-        private readonly Camera    _camera;
+        private readonly UnityEngine.Camera    _camera;
         private readonly LayerMask _unitLayer;
         private bool _enabled = true;
 
-        public InputService(Camera camera, LayerMask unitLayer)
+        public InputService(UnityEngine.Camera camera, LayerMask unitLayer)
         {
             _camera    = camera;
             _unitLayer = unitLayer;

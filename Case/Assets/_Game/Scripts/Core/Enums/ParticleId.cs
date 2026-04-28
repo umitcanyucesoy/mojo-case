@@ -4,6 +4,7 @@ namespace _Game.Scripts.Core.Enums
     {
         UnitMatchPop,
         StarExplosion,
-        UnitMoveVFX
+        UnitMoveVFX,
+        HiddenVFX
     }
 }

@@ -22,3 +22,6 @@ MonoBehaviour:
   - id: 1
     prefab: {fileID: 121188, guid: 27bec7bc47f580b41b60cd2d2cac5908, type: 3}
     prewarmCount: 5
+  - id: 3
+    prefab: {fileID: 187952, guid: c05e92eaee7a00844867e5edc8e0dde1, type: 3}
+    prewarmCount: 5

@@ -10,14 +10,16 @@ namespace _Game.Scripts.Core.Unit
     public class Unit : MonoBehaviour, IPoolable
     {
         [SerializeField] private new SkinnedMeshRenderer renderer;
+        [SerializeField] private GameObject hiddenBox;
         public int       x;
         public int       y;
         public UnitColor color;
         public Animator  animator;
 
+        public bool IsHidden { get; private set; }
+
         private StateMachine<Unit>      _fsm;
         private CancellationTokenSource _cts;
-
         private Material _baseMaterial;
         private Material _outlineMaterial;
         private bool     _outlineActive;
@@ -41,6 +43,12 @@ namespace _Game.Scripts.Core.Unit
             gameObject.name = $"Unit_{cellX}_{cellY}_{unitColor}";
 
             _fsm.ChangeState(UnitIdleState.Instance);
+        }
+
+        public void SetHidden(bool hidden)
+        {
+            IsHidden = hidden;
+            if (hiddenBox) hiddenBox.SetActive(hidden);
         }
 
         public void SetOutline()
@@ -79,6 +87,7 @@ namespace _Game.Scripts.Core.Unit
             _cts = null;
 
             ClearOutline();
+            SetHidden(false);
         }
 
         public void CancelAndResetToken()

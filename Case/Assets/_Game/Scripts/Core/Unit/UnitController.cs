@@ -28,8 +28,6 @@ namespace _Game.Scripts.Core.Unit
         private ISlotController  _slots;
         private int              _inFlightCount;
 
-        public bool HasInFlightUnits => _inFlightCount > 0;
-
         private void OnEnable()
         {
             EventBus.Subscribe<UnitClickedEvent>(OnUnitClicked);
@@ -63,14 +61,39 @@ namespace _Game.Scripts.Core.Unit
             var unit = e.unit;
             if (_grid == null || _slots == null) return;
             if (!unit.IsIdle) return;
+            if (unit.IsHidden) return;
 
             if (!_grid.TryFindExitPath(unit.x, unit.y, out var path)) return;
             if (!_slots.TryReserveSlot(unit, out var slot)) return;
 
             _grid.GetTile(unit.x, unit.y)?.ClearUnit();
 
+            RevealHiddenNeighbors(unit);
+
             MoveUnit(unit, path, slot).Forget();
             RefreshOutlines();
+        }
+
+        private void RevealHiddenNeighbors(Unit unit)
+        {
+            TryRevealAt(unit.x + 1, unit.y);
+            TryRevealAt(unit.x - 1, unit.y);
+            TryRevealAt(unit.x, unit.y + 1);
+            TryRevealAt(unit.x, unit.y - 1);
+        }
+
+        private void TryRevealAt(int x, int y)
+        {
+            if (x < 0 || x >= _grid.Width || y < 0 || y >= _grid.Height) return;
+
+            var tile = _grid.GetTile(x, y);
+            if (!tile) return;
+
+            var neighbor = tile.CurrentUnit;
+            if (!neighbor || !neighbor.IsHidden) return;
+
+            _particles?.Play(ParticleId.HiddenVFX, neighbor.transform.position);
+            neighbor.SetHidden(false);
         }
 
         private async UniTask MoveUnit(Unit unit, List<Vector2Int> path, Slot.Slot slot)
@@ -81,7 +104,7 @@ namespace _Game.Scripts.Core.Unit
             unit.ChangeState(UnitRunState.Instance);
             var tr = unit.transform;
 
-            GameObject trail = _particles?.Play(ParticleId.UnitMoveVFX, tr, unitData.GetTintColor(unit.color));
+            var trail = _particles?.Play(ParticleId.UnitMoveVFX, tr, unitData.GetTintColor(unit.color));
 
             try
             {
@@ -251,6 +274,7 @@ namespace _Game.Scripts.Core.Unit
 
                     unit.transform.position = tile.transform.position;
                     unit.Initialize(color, x, y, unitData.GetMaterial(color), unitData.outlineMaterial);
+                    unit.SetHidden(levelData.IsHidden(x, y));
 
                     tile.SetUnit(unit);
                     _activeUnits.Add(unit);
@@ -277,6 +301,7 @@ namespace _Game.Scripts.Core.Unit
                 var unit = _activeUnits[i];
                 if (!unit) continue;
                 if (!unit.IsIdle) continue;
+                if (unit.IsHidden) continue;
                 if (!_grid.TryFindExitPath(unit.x, unit.y, out _)) continue;
 
                 unit.SetOutline();

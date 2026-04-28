@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using _Game.Scripts.Core.Enums;
 using Sirenix.OdinInspector;
 using Sirenix.Serialization;
@@ -17,6 +18,9 @@ namespace _Game.Scripts.Core.Data
         [TableMatrix(SquareCells = true, DrawElementMethod = nameof(DrawCell), HorizontalTitle = "X", VerticalTitle = "Y")]
         private UnitColor[,] _layout = new UnitColor[5, 5];
 
+        [OdinSerialize, HideInInspector]
+        private HashSet<Vector2Int> _hiddenCells = new();
+
         public int Width  => width;
         public int Height => height;
 
@@ -24,6 +28,13 @@ namespace _Game.Scripts.Core.Data
         {
             var flippedY = height - 1 - y;
             return _layout[x, flippedY];
+        }
+
+        public bool IsHidden(int x, int y)
+        {
+            if (_hiddenCells == null || _hiddenCells.Count == 0) return false;
+            var flippedY = height - 1 - y;
+            return _hiddenCells.Contains(new Vector2Int(x, flippedY));
         }
 
         private void ResizeLayout()
@@ -45,6 +56,8 @@ namespace _Game.Scripts.Core.Data
             }
 
             _layout = newLayout;
+
+            _hiddenCells?.RemoveWhere(p => p.x >= width || p.y >= height);
         }
     }
 }

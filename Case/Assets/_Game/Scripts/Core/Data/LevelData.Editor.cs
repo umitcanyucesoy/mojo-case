@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System.Collections.Generic;
 using _Game.Scripts.Core.Enums;
 using Sirenix.OdinInspector;
 using UnityEditor;
@@ -19,9 +20,56 @@ namespace _Game.Scripts.Core.Data
             UnitColor.Green,
         };
 
-        private static UnitColor DrawCell(Rect rect, UnitColor value)
+        [System.NonSerialized] private bool  _firstCellCaptured;
+        [System.NonSerialized] private float _firstCellX;
+        [System.NonSerialized] private float _firstCellY;
+        [System.NonSerialized] private float _strideX;
+        [System.NonSerialized] private float _strideY;
+        [System.NonSerialized] private bool  _keyHandledThisFrame;
+        [System.NonSerialized] private EventType _lastEventType = EventType.Ignore;
+
+        private UnitColor DrawCell(Rect rect, UnitColor value)
         {
             EditorGUI.DrawRect(rect, ColorFor(value));
+
+            var e = Event.current;
+
+            if (e.type != _lastEventType)
+            {
+                _firstCellCaptured = false;
+                _lastEventType = e.type;
+                if (e.type == EventType.Layout)
+                    _keyHandledThisFrame = false;
+            }
+
+            if (!_firstCellCaptured)
+            {
+                _firstCellX        = rect.x;
+                _firstCellY        = rect.y;
+                _strideX           = 0f;
+                _strideY           = 0f;
+                _firstCellCaptured = true;
+            }
+            else
+            {
+                if (_strideX == 0f && Mathf.Abs(rect.x - _firstCellX) > 1f)
+                    _strideX = Mathf.Abs(rect.x - _firstCellX);
+
+                if (_strideY == 0f && Mathf.Abs(rect.y - _firstCellY) > 1f)
+                    _strideY = Mathf.Abs(rect.y - _firstCellY);
+            }
+
+            var w = _layout.GetLength(0);
+            var h = _layout.GetLength(1);
+
+            float sX = _strideX > 0f ? _strideX : Mathf.Max(rect.width, 1f);
+            float sY = _strideY > 0f ? _strideY : Mathf.Max(rect.height, 1f);
+
+            var cellX = Mathf.Clamp(Mathf.RoundToInt((rect.x - _firstCellX) / sX), 0, w - 1);
+            var cellY = Mathf.Clamp(Mathf.RoundToInt((rect.y - _firstCellY) / sY), 0, h - 1);
+            var cellKey = new Vector2Int(cellX, cellY);
+            
+            var isHidden = _hiddenCells != null && _hiddenCells.Contains(cellKey);
 
             var style = new GUIStyle(GUI.skin.label)
             {
@@ -34,15 +82,48 @@ namespace _Game.Scripts.Core.Data
 
             GUI.Label(rect, ((int)value).ToString(), style);
 
-            var e = Event.current;
-            if (e.type == EventType.KeyDown && rect.Contains(e.mousePosition))
+            if (isHidden)
             {
-                var num = KeyToNumber(e.keyCode);
-                if (num.HasValue && num.Value < ColorCount)
+                var badgeSize = Mathf.Min(rect.width, rect.height) * 0.4f;
+                var badgeRect = new Rect(rect.xMax - badgeSize - 2f, rect.y + 2f, badgeSize, badgeSize);
+                EditorGUI.DrawRect(badgeRect, new Color(0f, 0f, 0f, 0.65f));
+
+                var hStyle = new GUIStyle(GUI.skin.label)
                 {
-                    value = (UnitColor)num.Value;
-                    GUI.changed = true;
-                    e.Use();
+                    alignment = TextAnchor.MiddleCenter,
+                    fontStyle = FontStyle.Bold,
+                };
+                hStyle.normal.textColor = Color.white;
+                GUI.Label(badgeRect, "H", hStyle);
+            }
+
+            if (!_keyHandledThisFrame
+                && e.type == EventType.KeyDown
+                && rect.Contains(e.mousePosition))
+            {
+                if (e.keyCode == KeyCode.H)
+                {
+                    if (value != UnitColor.None)
+                    {
+                        _hiddenCells ??= new HashSet<Vector2Int>();
+                        if (!_hiddenCells.Add(cellKey)) _hiddenCells.Remove(cellKey);
+
+                        GUI.changed = true;
+                        EditorUtility.SetDirty(this);
+                        _keyHandledThisFrame = true;
+                        e.Use();
+                    }
+                }
+                else
+                {
+                    var num = KeyToNumber(e.keyCode);
+                    if (num.HasValue && num.Value < ColorCount)
+                    {
+                        value = (UnitColor)num.Value;
+                        GUI.changed = true;
+                        _keyHandledThisFrame = true;
+                        e.Use();
+                    }
                 }
             }
 
